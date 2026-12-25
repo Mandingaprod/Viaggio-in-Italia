@@ -22,7 +22,7 @@ if sys.argv[1:]==['abrir']:
     d=open('fuente.cif','rb').read()
     zipfile.ZipFile(io.BytesIO(AESGCM(llave(d[:16])).decrypt(d[16:28],d[28:],None))).extractall('src')
     sys.exit('Listo, las fuentes están en src/')
-h=r('src/plantilla.html').replace('__TITULOS__',b('fuentes/titulos.woff2')).replace('__TEXTO__',b('fuentes/texto.woff2')).replace('__GEO__',r('src/geo.json')).replace('__DATOS__',r('src/datos.js')+r('src/sugerencias.js')+r('src/eventos.js')+"const PLANOS=JSON.parse(document.getElementById('plj').textContent);\n").replace('__PLANOS__',r('src/planos.json')).replace('__APP__',r('src/dibujos.js')+r('src/app.js').replace('/*GASTOS*/',r('src/gastos.js')))
+h=r('src/plantilla.html').replace('__TITULOS__',b('fuentes/titulos.woff2')).replace('__TEXTO__',b('fuentes/texto.woff2')).replace('__GEO__',r('src/geo.json')).replace('__DATOS__',r('src/datos.js')+r('src/sugerencias.js')+r('src/eventos.js')+r('src/info.js')+"const PLANOS=JSON.parse(document.getElementById('plj').textContent);\n").replace('__PLANOS__',r('src/planos.json')).replace('__APP__',r('src/dibujos.js')+r('src/app.js').replace('/*GASTOS*/',r('src/gastos.js')))
 os.makedirs('salida',exist_ok=True);open('salida/italia.html','w',encoding='utf-8').write(h)
 h=h.replace('<!--HEAD-->','<meta name="robots" content="noindex"><meta name="theme-color" content="#2b62f0"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Italia">')
 ver=hashlib.sha256(h.encode()).hexdigest()[:12]
