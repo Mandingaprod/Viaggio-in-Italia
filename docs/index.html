@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Italia</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#2b62f0"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Italia">
+<style>*{box-sizing:border-box}@font-face{font-family:Ti;src:url(titulos.woff2) format("woff2")}html{background:#2b62f0}body{margin:0;min-height:100svh;color:#fff;font:600 17px/1.5 system-ui,sans-serif;display:grid;place-items:center;padding:24px}form{width:min(360px,100%);text-align:center}img{width:210px;height:210px;display:block;margin:0 auto -26px}h1{font:400 84px/1 Ti,serif;margin:0 0 22px;-webkit-text-stroke:12px #141b4d;paint-order:stroke fill}p{margin:0 0 14px}label{display:block;margin-bottom:8px}input,button{width:100%;min-height:56px;font:inherit;font-size:19px;padding:10px 20px;border-radius:28px;border:0;text-align:center}input{background:#fff;color:#141b4d;margin-bottom:10px}button{background:#e8321f;color:#fff;font-weight:800}#m{margin:16px 0 0;min-height:1.5em}#ip{font-weight:500;font-size:16px;margin-top:6px}[hidden]{display:none!important}</style></head>
+<body><form id="f"><img src="icon-512.png" alt=""><h1>Italia</h1><div id="c" hidden><p>Se pide una sola vez en cada teléfono.</p><label for="k">Clave</label><input id="k" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"><button>Abrir</button></div><p id="m" role="status">Abriendo…</p><p id="ip" hidden>Para tenerla como app en el iPhone, ábranla en Safari, toquen Compartir y elijan «Agregar a Inicio». Después pongan la clave desde el ícono.</p></form>
+<script>
+{
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__ev=e});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+const $=i=>document.getElementById(i),A='guia-italia-llave',msg=t=>$('m').textContent=t;
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().split(/[^a-z]+/).filter(Boolean).join('-');
+const leer=()=>{try{return localStorage.getItem(A)}catch(e){}},guardar=v=>{try{v?localStorage.setItem(A,v):localStorage.removeItem(A)}catch(e){}};
+const datos=(async()=>{const r=await fetch('guia.bin');if(!r.ok)throw Error('red');return new Uint8Array(await r.arrayBuffer())})();
+datos.catch(()=>{});
+const derivar=async(f,sal)=>new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:sal,iterations:600000},await crypto.subtle.importKey('raw',new TextEncoder().encode(f),'PBKDF2',false,['deriveBits']),256));
+async function abrir(raw){
+  let d;try{d=await datos}catch(e){throw Error('red')}
+  const k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+  const b=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},k,d.slice(28))),n=new DataView(b.buffer).getUint32(0,true),z=b.subarray(4);let t;
+  try{t=new Uint8Array(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}
+  catch(e){await new Promise((s,f)=>{const j=document.createElement('script');j.src='inflate.js';j.onload=s;j.onerror=()=>f(Error('red'));document.head.append(j)});t=new Uint8Array(n);inflar(z,t)}
+  const h=new TextDecoder().decode(t);
+  guardar(btoa(String.fromCharCode(...raw)));
+  document.open();document.write(h);document.close();
+}
+const pedir=t=>{$('c').hidden=false;$('ip').hidden=!/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.standalone===true;msg(t||'')},red='No hay conexión. La primera vez hace falta señal.';
+async function con(f){msg('Abriendo…');try{const d=await datos;await abrir(await derivar(norm(f),d.slice(0,16)))}catch(e){let r=0;try{await datos}catch(x){r=1}pedir(r?red:'La clave no es correcta.')}}
+$('f').onsubmit=e=>{e.preventDefault();$('k').value.trim()&&con($('k').value)};
+(async()=>{
+  const h=decodeURIComponent(location.hash.slice(1));if(h)history.replaceState(null,'',location.pathname);
+  if(h)return con(h);
+  const g=leer();if(!g)return pedir();
+  try{await abrir(Uint8Array.from(atob(g),c=>c.charCodeAt(0)))}catch(e){if(e.message==='red')return pedir(red);guardar();pedir('Hay que volver a poner la clave.')}
+})();
+}
+</script></body></html>
