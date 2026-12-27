@@ -1,5 +1,5 @@
 // Con señal trae siempre la última versión; sin señal (o si tarda más de 3 s) usa la guardada.
-const C='guia-italia',F=['./','guia.bin','inflate.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png','titulos.woff2'];
+const C='guia-italia',F=['./','guia.bin','inflate.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png','cursiva.woff2'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
